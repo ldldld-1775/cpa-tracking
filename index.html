@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFRS 중급회계연습 · 회독표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eef1f6;
+    --paper-raised:#ffffff;
+    --ink:#1c2b45;
+    --ink-soft:#5b6b85;
+    --rule:#c7d0de;
+    --rule-soft:#dde3ec;
+    --navy:#1c2b45;
+    --navy-2:#2e4570;
+    --red:#c0392b;
+    --red-soft:#f6e3e0;
+    --gold:#a9812e;
+    --tab-bg:#e2e7ef;
+    --shadow:0 1px 0 rgba(28,43,69,0.06), 0 8px 20px -14px rgba(28,43,69,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(28,43,69,0.02), rgba(28,43,69,0) 220px),
+      repeating-linear-gradient(180deg, rgba(28,43,69,0.028) 0px, rgba(28,43,69,0.028) 1px, transparent 1px, transparent 34px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:64px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:22px 16px 0;}
+
+  /* ---------- Header ---------- */
+  header{padding:14px 4px 18px;border-bottom:2px solid var(--ink);margin-bottom:18px;position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 6px;
+  }
+  h1{
+    font-family:'Gowun Batang', serif;
+    font-weight:700;
+    font-size:clamp(26px,6vw,36px);
+    margin:0 0 4px;
+    letter-spacing:-.01em;
+  }
+  .subtitle{font-size:13px;color:var(--ink-soft);margin:0;}
+  .stamp-badge{
+    position:absolute; right:2px; top:10px;
+    width:58px;height:58px;
+    border:2px solid var(--red);
+    border-radius:50%;
+    color:var(--red);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px; font-weight:600; letter-spacing:.02em;
+    transform:rotate(-9deg);
+    opacity:.85;
+    text-align:center;
+    line-height:1.15;
+  }
+  @media (max-width:520px){ .stamp-badge{display:none;} }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:16px; flex-wrap:wrap;
+  }
+  .round-controls{display:flex;align-items:center;gap:8px;}
+  .round-controls span{font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .btn{
+    font-family:'Noto Sans KR',sans-serif;
+    font-size:13px; font-weight:600;
+    border:1px solid var(--ink);
+    background:var(--paper-raised);
+    color:var(--ink);
+    padding:7px 13px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .btn:hover{background:var(--tab-bg);}
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{border-color:var(--rule); color:var(--ink-soft); font-weight:500;}
+  .btn.danger{border-color:var(--red); color:var(--red);}
+  .btn.danger:hover{background:var(--red-soft);}
+  .btn:disabled{opacity:.35; cursor:not-allowed;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    cursor:pointer;
+    background:var(--tab-bg);
+    border:1px solid transparent;
+    border-radius:8px 8px 0 0;
+    padding:9px 14px 8px;
+    min-width:88px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .tab .tab-num{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+  .tab .tab-title{font-size:13px; font-weight:600; margin-top:2px; white-space:nowrap;}
+  .tab .tab-bar{
+    margin-top:7px; height:3px; background:var(--rule-soft); border-radius:2px; overflow:hidden;
+  }
+  .tab .tab-bar > i{display:block; height:100%; background:var(--navy-2); width:0%;}
+  .tab.active{background:var(--paper-raised); border-color:var(--rule) var(--rule) transparent; box-shadow:var(--shadow);}
+  .tab.active .tab-title{color:var(--navy);}
+  .tab.active .tab-bar > i{background:var(--red);}
+
+  /* ---------- Chapter panel ---------- */
+  .panel{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:0 8px 8px 8px;
+    box-shadow:var(--shadow);
+    padding:20px 18px 26px;
+  }
+  .chapter-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .chapter-head h2{
+    font-family:'Gowun Batang',serif; font-size:19px; margin:0; font-weight:700;
+  }
+  .chapter-head .chapter-stat{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);
+  }
+  .chapter-head .chapter-stat b{color:var(--navy);}
+
+  section.block{margin-bottom:26px;}
+  section.block:last-child{margin-bottom:4px;}
+  .block-title{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--navy-2); margin-bottom:8px;
+  }
+  .block-title::after{content:""; flex:1; height:1px; background:var(--rule);}
+
+  .table-scroll{overflow-x:auto; border-radius:6px;}
+  table{border-collapse:collapse; width:100%; min-width:100%;}
+  thead th{
+    font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:11px; color:var(--ink-soft);
+    text-align:center; padding:6px 4px; border-bottom:1px solid var(--ink);
+    white-space:nowrap;
+  }
+  thead th.col-name{text-align:left; padding-left:6px;}
+  tbody td{border-bottom:1px solid var(--rule-soft); padding:0;}
+  tbody tr:hover{background:#f7f8fb;}
+  td.col-name{
+    padding:9px 10px 9px 6px;
+    font-size:13.5px;
+    position:sticky; left:0;
+    background:inherit;
+    background-color:var(--paper-raised);
+  }
+  tbody tr:hover td.col-name{background-color:#f7f8fb;}
+  td.col-name .qnum{
+    font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:11.5px; margin-right:6px;
+  }
+  td.col-name .qpage{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); margin-top:1px;
+  }
+  td.col-mark{ width:46px; text-align:center; }
+
+  .mark-btn{
+    width:36px; height:36px;
+    margin:5px auto;
+    border:1px dashed var(--rule);
+    background:transparent;
+    border-radius:6px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    padding:0;
+  }
+  .mark-btn:hover{border-color:var(--ink-soft);}
+  .mark-btn svg{width:26px; height:26px; overflow:visible;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    max-width:980px; margin:22px auto 0; padding:0 16px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;
+  }
+  #save-indicator{opacity:0; transition:opacity .3s ease;}
+  #save-indicator.show{opacity:1;}
+
+  @media (max-width:600px){
+    .panel{padding:16px 12px 20px;}
+    td.col-name{font-size:13px; min-width:150px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">IFRS 중급회계연습 · Intermediate Accounting</p>
+    <h1>회독 체크표</h1>
+    <p class="subtitle">챕터 · 문제별 O/X 채점 기록</p>
+    <div class="stamp-badge">회독<br>CHECK</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="round-controls">
+      <span>회차</span>
+      <button class="btn ghost" id="round-minus">−</button>
+      <span id="round-count" style="min-width:16px;text-align:center;">1</span>
+      <button class="btn" id="round-plus">+ 회차 추가</button>
+    </div>
+    <button class="btn danger" id="reset-btn">전체 초기화</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="panel">
+    <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);">불러오는 중…</p>
+  </div>
+</div>
+
+<footer>
+  <span>클릭: 공란 → O → X → 공란</span>
+  <span id="save-indicator">저장됨</span>
+</footer>
+
+<script>
+/* ============ 데이터 ============ */
+const CHAPTERS = [
+  { id:"ch1", title:"재무보고를 위한 개념체계", sections:[
+    { name:"기본문제", items:[
+      {p:"1-4",  n:"회계의 정의"},
+      {p:"1-7",  n:"회계의 사회적 기능"},
+      {p:"1-9",  n:"일반적으로 인정된 회계원칙과 한국채택국제회계기준"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"1-13", n:"질적특성의 응용"},
+      {p:"1-16", n:"재무제표의 요소의 인식과 측정"},
+      {p:"1-19", n:"일반목적의 재무제표"},
+      {p:"1-22", n:"한국채택국제회계기준에 의한 일반목적의 재무제표"},
+    ]},
+  ]},
+  { id:"ch2", title:"현금과 수취채권", sections:[
+    { name:"기본문제", items:[
+      {p:"2-5",  n:"현금 및 금융상품과 은행계정조정표"},
+      {p:"2-11", n:"매출채권 종합"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"2-17", n:"현금및현금성자산과 매출채권의 종합"},
+      {p:"2-20", n:"매출채권 회계처리의 종합"},
+    ]},
+  ]},
+  { id:"ch3", title:"재고자산과 농림어업자산", sections:[
+    { name:"기본문제", items:[
+      {p:"3-3",  n:"재고자산의 Cut-Off"},
+      {p:"3-6",  n:"재고자산 회계처리의 종합"},
+      {p:"3-13", n:"다기간에서의 재고자산평가손실"},
+      {p:"3-18", n:"재고자산관련 재고자산평가손실 회계처리에 따른 손익효과"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"3-27", n:"재고자산의 소유권파악과 저가평가"},
+      {p:"3-34", n:"재고자산 관련 비용의 분류"},
+      {p:"3-38", n:"확정판매계약 재고관련 평가손실"},
+      {p:"3-44", n:"매출총이익률법을 이용한 카이팅의 적발"},
+      {p:"3-49", n:"소매재고법의 매출원가계산"},
+      {p:"3-55", n:"생물자산과 수확물의 회계처리"},
+      {p:"3-62", n:"재고자산 관련 종합문제"},
+    ]},
+  ]},
+  { id:"ch4", title:"유형자산과 투자부동산", sections:[
+    { name:"기본문제", items:[
+      {p:"4-5",  n:"장기연불조건의 취득과 채무증권의 의무매입"},
+      {p:"4-11", n:"정부보조금, 복구충당부채"},
+      {p:"4-16", n:"교환거래 회계처리의 비교"},
+      {p:"4-24", n:"정부보조금의 특수상황"},
+      {p:"4-31", n:"재평가모형과 투자부동산으로의 대체"},
+      {p:"4-37", n:"비금융자산의 후속측정 종합"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"4-44", n:"유형자산 종합"},
+      {p:"4-50", n:"사후처리 및 복구관련 충당부채의 측정변경"},
+      {p:"4-57", n:"재평가된 자산의 손상차손과 손상환입"},
+      {p:"4-63", n:"유형자산의 재평가모형과 계정재분류"},
+      {p:"4-69", n:"상황별 유형자산의 취득원가"},
+      {p:"4-74", n:"유형자산 관련 종합문제"},
+    ]},
+  ]},
+  { id:"ch5", title:"차입원가의 자본화", sections:[
+    { name:"기본문제", items:[
+      {p:"5-5",  n:"다기간에서의 차입원가 자본화"},
+      {p:"5-12", n:"정부보조금과 차입원가의 자본화"},
+      {p:"5-19", n:"토지의 개발과 차입원가의 자본화"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"5-25", n:"3기간의 차입원가 자본화"},
+      {p:"5-30", n:"정부보조금 수령자산의 차입원가 자본화"},
+      {p:"5-34", n:"건설계약과 차입원가 자본화"},
+      {p:"5-43", n:"외화차입금의 차입원가 자본화"},
+    ]},
+  ]},
+  { id:"ch6", title:"무형자산과 기타자산", sections:[
+    { name:"기본문제", items:[
+      {p:"6-5",  n:"무형자산의 내용연수와 상각의 결정"},
+      {p:"6-10", n:"무형자산의 인식"},
+      {p:"6-14", n:"연구단계와 개발단계의 구분"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"6-19", n:"무형자산과 관련된 다양한 회계처리"},
+      {p:"6-25", n:"유형자산과 무형자산의 일괄취득"},
+      {p:"6-31", n:"탐사평가자산과 박토활동자산"},
+    ]},
+  ]},
+  { id:"ch7", title:"금융부채와 사채", sections:[
+    { name:"기본문제", items:[
+      {p:"7-5",  n:"사채발행과 상환의 종합문제"},
+      {p:"7-10", n:"이자지급일과 결산일이 다른 사채의 발행"},
+      {p:"7-14", n:"연속상환사채의 회계처리"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"7-20", n:"자기사채의 취득과 출자전환, 조건변경"},
+      {p:"7-26", n:"금융부채의 조건변경"},
+      {p:"7-32", n:"당기손익-공정가치 측정 금융부채"},
+      {p:"7-37", n:"금융부채의 조건변경 종합문제"},
+    ]},
+  ]},
+  { id:"ch8", title:"충당부채와 종업원급여", sections:[
+    { name:"기본문제", items:[
+      {p:"8-6",  n:"충당부채와 관련하여 발생가능한 상황"},
+      {p:"8-12", n:"충당부채의 인식"},
+      {p:"8-16", n:"충당부채와 우발부채의 공시"},
+      {p:"8-19", n:"확정급여제도의 근무원가와 이자원가"},
+      {p:"8-23", n:"보험수리적손익의 추정"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"8-30", n:"충당부채의 인식상황"},
+      {p:"8-36", n:"충당부채와 보고기간후 사건"},
+      {p:"8-39", n:"확정급여제도의 추정"},
+      {p:"8-43", n:"순확정급여자산의 자산인식 상한"},
+      {p:"8-48", n:"확정급여제도의 특수모형"},
+      {p:"8-51", n:"확정급여제도의 종합문제"},
+    ]},
+  ]},
+  { id:"ch9", title:"자본", sections:[
+    { name:"기본문제", items:[
+      {p:"9-5",  n:"자기주식의 회계처리"},
+      {p:"9-11", n:"이익배당 우선주와 상환우선주의 회계처리"},
+      {p:"9-19", n:"자본변동표와 이익잉여금처분계산서의 작성"},
+      {p:"9-23", n:"자기주식이 있는 경우 자본변동"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"9-27", n:"사례형 자본효과의 계산"},
+      {p:"9-32", n:"자본변동표와 이익잉여금처분계산서"},
+      {p:"9-39", n:"자본변동표의 작성"},
+    ]},
+  ]},
+  { id:"ch10", title:"수익인식", sections:[
+    { name:"기본문제", items:[
+      {p:"10-7",  n:"수행의무의 식별"},
+      {p:"10-15", n:"계약의 변경과 변동대가의 구분"},
+      {p:"10-26", n:"사례별 수익의 인식"},
+      {p:"10-38", n:"재매입조건, 반품가능판매와 변동대가"},
+      {p:"10-48", n:"라이선스와 프랜차이즈"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"10-55", n:"할인권부여와 포인트제도 관련 고객충성제도"},
+      {p:"10-63", n:"수익인식의 종합문제"},
+      {p:"10-68", n:"추정의 변경에 따른 건설계약의 손익인식"},
+      {p:"10-76", n:"진행률 계산의 특수상황"},
+      {p:"10-81", n:"4기간에서의 공사손실 전입과 환입"},
+      {p:"10-85", n:"선지출원가와 특수한 공사원가"},
+      {p:"10-90", n:"시점에 이행하는 건설과 보증의 제공거래"},
+    ]},
+  ]},
+  { id:"ch11", title:"투자목적금융자산", sections:[
+    { name:"기본문제", items:[
+      {p:"11-5",  n:"투자지분상품의 회계처리"},
+      {p:"11-12", n:"투자채무상품의 회계처리"},
+      {p:"11-21", n:"금융자산의 분류방법에 따른 손익효과 차이"},
+      {p:"11-28", n:"금융자산의 손상과 현금흐름의 변경"},
+      {p:"11-35", n:"금융자산의 재분류"},
+      {p:"11-42", n:"투자금융자산 종합문제"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"11-46", n:"금융자산 분류변경과 신용손상의 개선"},
+      {p:"11-50", n:"채무상품 발행자와 보유자의 거래원가"},
+      {p:"11-55", n:"매매일과 결제일의 회계처리"},
+      {p:"11-61", n:"지속적관여접근법이 적용되는 양도거래"},
+      {p:"11-71", n:"관리용역자산과 관리용역부채"},
+    ]},
+  ]},
+  { id:"ch12", title:"복합금융상품", sections:[
+    { name:"기본문제", items:[
+      {p:"12-6",  n:"전환사채와 신주인수권부사채의 비교"},
+      {p:"12-14", n:"복합금융상품의 권리행사와 부채비율"},
+      {p:"12-22", n:"상황별 전환사채의 발행"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"12-30", n:"전환사채의 특수모형"},
+      {p:"12-37", n:"조기상환청구권이 있는 전환사채와 주당이익"},
+      {p:"12-42", n:"외화표시 전환사채"},
+      {p:"12-48", n:"복합금융상품 투자자의 회계처리"},
+    ]},
+  ]},
+  { id:"ch13", title:"주식기준보상", sections:[
+    { name:"기본문제", items:[
+      {p:"13-6",  n:"행사수량과 행사금액이 변동되는 비시장성과조건"},
+      {p:"13-12", n:"가득기간과 행사금액이 변동되는 비시장성과조건"},
+      {p:"13-20", n:"시장성과조건부 주식기준보상거래와 비가득조건"},
+      {p:"13-25", n:"지분상품의 조건변경과 현금청산"},
+      {p:"13-30", n:"현금결제형 주식기준보상거래"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"13-36", n:"주식결제형 보상거래의 공정가치 측정 우선순위"},
+      {p:"13-42", n:"주식결제형의 계약조건변경과 주식결제형으로 조건변경"},
+      {p:"13-46", n:"기업선택형 주식기준보상거래와 초과결제"},
+      {p:"13-52", n:"선택형 주식기준보상거래"},
+    ]},
+  ]},
+  { id:"ch14", title:"주당이익", sections:[
+    { name:"기본문제", items:[
+      {p:"14-5",  n:"가중평균유통보통주식수의 계산"},
+      {p:"14-9",  n:"보통주귀속이익의 계산"},
+      {p:"14-14", n:"비교목적의 재무제표와 주당이익"},
+      {p:"14-18", n:"기본주당이익과 희석주당이익"},
+      {p:"14-25", n:"조건부주식의 희석효과"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"14-30", n:"콜옵션과 매도풋옵션"},
+      {p:"14-35", n:"계속영업이익을 기준으로 한 희석효과의 검토"},
+      {p:"14-40", n:"자본의 변동과 주당이익"},
+      {p:"14-45", n:"중간재무제표에 대한 주당이익"},
+    ]},
+  ]},
+  { id:"ch15", title:"리스", sections:[
+    { name:"기본문제", items:[
+      {p:"15-5",  n:"리스제공자의 회계처리"},
+      {p:"15-11", n:"리스이용자의 회계처리"},
+      {p:"15-19", n:"운용리스의 회계처리"},
+      {p:"15-26", n:"판매형리스"},
+      {p:"15-33", n:"리스부채의 재평가"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"15-44", n:"리스제공자의 리스계약 변경"},
+      {p:"15-51", n:"리스이용자의 리스계약 변경"},
+      {p:"15-60", n:"판매후리스 계약"},
+      {p:"15-67", n:"부동산리스와 전대리스"},
+    ]},
+  ]},
+  { id:"ch16", title:"법인세회계", sections:[
+    { name:"기본문제", items:[
+      {p:"16-5",  n:"이연법인세자산과 부채의 상계"},
+      {p:"16-15", n:"법인세기간간배분과 기간내배분의 기초"},
+      {p:"16-21", n:"결손금의 이월공제와 소급공제"},
+      {p:"16-27", n:"자본금과 적립금 조정명세서"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"16-33", n:"법인세기간간배분과 기간내배분의 응용"},
+      {p:"16-38", n:"세무기준액의 개념"},
+      {p:"16-43", n:"자본금과 적립금조정명세서의 응용"},
+      {p:"16-48", n:"법인세기간간배분과 기간내배분의 종합"},
+      {p:"16-53", n:"상각자산의 재평가와 전환사채에 대한 법인세효과"},
+      {p:"16-58", n:"발생주의와 권리의무 확정주의의 비교"},
+    ]},
+  ]},
+  { id:"ch17", title:"회계변경과 오류수정", sections:[
+    { name:"기본문제", items:[
+      {p:"17-5",  n:"오류수정으로 인한 세전이익효과"},
+      {p:"17-10", n:"유형별 대손오류의 접근"},
+      {p:"17-15", n:"오류수정에 대한 법인세효과"},
+      {p:"17-21", n:"유형별 회계변경과 오류수정"},
+      {p:"17-26", n:"항목별 당기오류의 수정"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"17-32", n:"비교표시 재무제표의 재작성"},
+      {p:"17-39", n:"회계변경과 오류수정 종합"},
+      {p:"17-46", n:"항목별 전기와 당기오류의 수정"},
+    ]},
+  ]},
+  { id:"ch18", title:"현금흐름표", sections:[
+    { name:"기본문제", items:[
+      {p:"18-5",  n:"시산표를 이용한 현금흐름표의 작성"},
+      {p:"18-13", n:"투자활동과 재무활동 현금흐름"},
+      {p:"18-20", n:"발생주의의 추정"},
+      {p:"18-25", n:"활동별 현금흐름"},
+      {p:"18-32", n:"현금흐름표의 작성"},
+      {p:"18-38", n:"현금흐름표 종합문제"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"18-44", n:"재무비율분석과 현금흐름표"},
+      {p:"18-51", n:"제조기업의 현금흐름표"},
+      {p:"18-58", n:"상황별 현금흐름"},
+      {p:"18-65", n:"간접법 현금흐름표의 응용"},
+    ]},
+  ]},
+  { id:"ch19", title:"재무회계의 기타사항", sections:[
+    { name:"기본문제", items:[
+      {p:"19-5",  n:"중단영업손익의 계산"},
+    ]},
+    { name:"응용문제", items:[
+      {p:"19-9",  n:"매각예정자산과 중단영업에 대한 공시"},
+      {p:"19-14", n:"처분자산집단의 손상"},
+    ]},
+  ]},
+];
+
+/* ============ 상태 ============ */
+let state = { rounds: 1, marks: {} }; // marks[key] = ["O","X",""...]
+let activeChapter = CHAPTERS[0].id;
+const STORAGE_KEY = "progress";
+
+/* 결정론적 회전값 (도장 느낌) */
+function hashRot(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) & 0xffffffff; }
+  return ((h % 13) - 6); // -6 ~ 6 deg
+}
+
+function markKey(chId, sIdx, iIdx){ return chId+":"+sIdx+":"+iIdx; }
+
+function getMark(key, round){
+  const arr = state.marks[key];
+  if(!arr) return "";
+  return arr[round] || "";
+}
+function setMark(key, round, val){
+  if(!state.marks[key]) state.marks[key] = [];
+  state.marks[key][round] = val;
+  save();
+}
+
+function nextMark(m){
+  if(m === "") return "O";
+  if(m === "O") return "X";
+  return "";
+}
+
+/* ============ 저장/로드 ============ */
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+      flashSaved();
+    }catch(e){ console.error("저장 실패", e); }
+  }, 250);
+}
+function flashSaved(){
+  const el = document.getElementById("save-indicator");
+  el.textContent = "저장됨";
+  el.classList.add("show");
+  clearTimeout(flashSaved._t);
+  flashSaved._t = setTimeout(()=> el.classList.remove("show"), 1200);
+}
+
+async function load(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      if(parsed && typeof parsed === "object"){
+        state.rounds = parsed.rounds || 1;
+        state.marks = parsed.marks || {};
+      }
+    }
+  }catch(e){
+    // 키가 없으면 기본값 사용
+  }
+  render();
+}
+
+/* ============ 통계 ============ */
+function chapterStats(ch){
+  let total = 0, filled = 0, correct = 0;
+  ch.sections.forEach((sec, sIdx)=>{
+    sec.items.forEach((it, iIdx)=>{
+      const key = markKey(ch.id, sIdx, iIdx);
+      for(let r=0;r<state.rounds;r++){
+        total++;
+        const m = getMark(key, r);
+        if(m){ filled++; if(m==="O") correct++; }
+      }
+    });
+  });
+  return { total, filled, correct };
+}
+
+/* ============ 렌더 ============ */
+function svgCircle(seed){
+  const rot = hashRot(seed);
+  return `<svg viewBox="0 0 26 26" style="transform:rotate(${rot}deg)">
+    <ellipse cx="13" cy="13" rx="10.5" ry="9.5" fill="none" stroke="#c0392b" stroke-width="2.1" stroke-linecap="round"/>
+  </svg>`;
+}
+function svgCross(seed){
+  const rot = hashRot(seed+"x");
+  return `<svg viewBox="0 0 26 26" style="transform:rotate(${rot}deg)">
+    <line x1="4" y1="4" x2="22" y2="22" stroke="#48597a" stroke-width="2.3" stroke-linecap="round"/>
+    <line x1="22" y1="4" x2="4" y2="22" stroke="#48597a" stroke-width="2.3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function renderTabs(){
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  CHAPTERS.forEach((ch, idx)=>{
+    const stat = chapterStats(ch);
+    const pct = stat.total ? Math.round((stat.filled/stat.total)*100) : 0;
+    const tab = document.createElement("div");
+    tab.className = "tab" + (ch.id===activeChapter ? " active" : "");
+    tab.innerHTML = `
+      <div class="tab-num">제${idx+1}장</div>
+      <div class="tab-title">${ch.title}</div>
+      <div class="tab-bar"><i style="width:${pct}%"></i></div>
+    `;
+    tab.addEventListener("click", ()=>{ activeChapter = ch.id; render(); });
+    tabsEl.appendChild(tab);
+  });
+}
+
+function renderPanel(){
+  const ch = CHAPTERS.find(c=>c.id===activeChapter);
+  const panel = document.getElementById("panel");
+  const stat = chapterStats(ch);
+
+  let html = `
+    <div class="chapter-head">
+      <h2>${ch.title}</h2>
+      <div class="chapter-stat">O <b>${stat.correct}</b> · 표시 <b>${stat.filled}</b>/${stat.total}</div>
+    </div>
+  `;
+
+  ch.sections.forEach((sec, sIdx)=>{
+    html += `<section class="block"><div class="block-title">${sec.name}</div>`;
+    html += `<div class="table-scroll"><table><thead><tr><th class="col-name">문제</th>`;
+    for(let r=0;r<state.rounds;r++){ html += `<th>${r+1}회독</th>`; }
+    html += `</tr></thead><tbody>`;
+
+    sec.items.forEach((it, iIdx)=>{
+      const key = markKey(ch.id, sIdx, iIdx);
+      html += `<tr><td class="col-name"><span class="qnum">${String(iIdx+1).padStart(2,"0")}</span>${it.n}<span class="qpage">p.${it.p}</span></td>`;
+      for(let r=0;r<state.rounds;r++){
+        const m = getMark(key, r);
+        const seed = key+":"+r;
+        let inner = "";
+        if(m==="O") inner = svgCircle(seed);
+        else if(m==="X") inner = svgCross(seed);
+        html += `<td class="col-mark"><button class="mark-btn" data-key="${key}" data-round="${r}" aria-label="회독 체크">${inner}</button></td>`;
+      }
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table></div></section>`;
+  });
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll(".mark-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const key = btn.getAttribute("data-key");
+      const round = parseInt(btn.getAttribute("data-round"), 10);
+      const cur = getMark(key, round);
+      const nxt = nextMark(cur);
+      setMark(key, round, nxt);
+      renderPanel();
+      renderTabs();
+    });
+  });
+}
+
+function render(){
+  document.getElementById("round-count").textContent = state.rounds;
+  document.getElementById("round-minus").disabled = state.rounds <= 1;
+  renderTabs();
+  renderPanel();
+}
+
+/* ============ 이벤트 ============ */
+document.getElementById("round-plus").addEventListener("click", ()=>{
+  state.rounds++;
+  save();
+  render();
+});
+document.getElementById("round-minus").addEventListener("click", ()=>{
+  if(state.rounds > 1){ state.rounds--; save(); render(); }
+});
+document.getElementById("reset-btn").addEventListener("click", ()=>{
+  if(confirm("모든 회독 기록을 초기화할까요? 이 작업은 되돌릴 수 없습니다.")){
+    state = { rounds: 1, marks: {} };
+    save();
+    render();
+  }
+});
+
+load();
+</script>
+</body>
+</html>
