@@ -233,7 +233,14 @@
   <span id="save-indicator">저장됨</span>
 </footer>
 
-<script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+// Supabase 데이터베이스 연결
+const SUPABASE_URL = 'https://aepwcnejtfemvobcoinn.supabase.co';
+const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcHdjbmVqdGZlbXZvYmNvaW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTgyODAsImV4cCI6MjEwMTczNDI4MH0.Z48-fWH73abgDZVgft-6bXkpoHLjPFKGkxy7PHosZMc';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 /* ============ 데이터 ============ */
 const CHAPTERS = [
   { id:"ch1", title:"재무보고를 위한 개념체계", sections:[
@@ -513,15 +520,14 @@ const CHAPTERS = [
 ];
 
 /* ============ 상태 ============ */
-let state = { rounds: 1, marks: {} }; // marks[key] = ["O","X",""...]
+let state = { rounds: 1, marks: {} };
 let activeChapter = CHAPTERS[0].id;
-const STORAGE_KEY = "progress";
+const STORAGE_KEY = "cpa_progress_v1";
 
-/* 결정론적 회전값 (도장 느낌) */
 function hashRot(str){
   let h = 0;
   for(let i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) & 0xffffffff; }
-  return ((h % 13) - 6); // -6 ~ 6 deg
+  return ((h % 13) - 6);
 }
 
 function markKey(chId, sIdx, iIdx){ return chId+":"+sIdx+":"+iIdx; }
@@ -543,19 +549,32 @@ function nextMark(m){
   return "";
 }
 
-/* ============ 저장/로드 ============ */
+/* ============ 저장/로드 (Supabase + localStorage) ============ */
 let saveTimer = null;
+
 function save(){
+  // 1. 로컬에 우선 저장을 하여 반응속도 확보
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  flashSaved();
+
+  // 2. Supabase DB로 백업 전송 (디바운스 처리)
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async ()=>{
     try{
-      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
-      flashSaved();
-    }catch(e){ console.error("저장 실패", e); }
-  }, 250);
+      await supabase.from('study_progress').upsert({
+        item_id: 'cpa_full_backup',
+        is_checked: true,
+        memo: JSON.stringify(state)
+      });
+    }catch(e){
+      console.error("Supabase 저장 실패:", e);
+    }
+  }, 300);
 }
+
 function flashSaved(){
   const el = document.getElementById("save-indicator");
+  if(!el) return;
   el.textContent = "저장됨";
   el.classList.add("show");
   clearTimeout(flashSaved._t);
@@ -563,19 +582,39 @@ function flashSaved(){
 }
 
 async function load(){
-  try{
-    const res = await window.storage.get(STORAGE_KEY, false);
-    if(res && res.value){
-      const parsed = JSON.parse(res.value);
+  // 1. 로컬스토리지에서 즉시 가져오기
+  const localData = localStorage.getItem(STORAGE_KEY);
+  if(localData){
+    try{
+      const parsed = JSON.parse(localData);
       if(parsed && typeof parsed === "object"){
         state.rounds = parsed.rounds || 1;
         state.marks = parsed.marks || {};
       }
-    }
-  }catch(e){
-    // 키가 없으면 기본값 사용
+    }catch(e){}
   }
   render();
+
+  // 2. Supabase 클라우드에서 최신 데이터 수신하여 반영
+  try{
+    const { data } = await supabase
+      .from('study_progress')
+      .select('*')
+      .eq('item_id', 'cpa_full_backup')
+      .maybeSingle();
+
+    if(data && data.memo){
+      const remoteState = JSON.parse(data.memo);
+      if(remoteState && typeof remoteState === "object"){
+        state.rounds = remoteState.rounds || 1;
+        state.marks = remoteState.marks || {};
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      }
+    }
+  }catch(e){
+    console.error("Supabase 불러오기 실패:", e);
+  }
 }
 
 /* ============ 통계 ============ */
@@ -702,82 +741,6 @@ document.getElementById("reset-btn").addEventListener("click", ()=>{
 });
 
 load();
-
 </script>
-<script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
-
-  const SUPABASE_URL = 'https://aepwcnejtfemvobcoinn.supabase.co';
-  const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcHdjbmVqdGZlbXZvYmNvaW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTgyODAsImV4cCI6MjEwMTczNDI4MH0.Z48-fWH73abgDZVgft-6bXkpoHLjPFKGkxy7PHosZMc';
-  
-  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  // 1. Supabase에서 저장된 데이터 가져와서 브라우저에 적용
-  async function syncFromSupabase() {
-    try {
-      const { data } = await supabase
-        .from('study_progress')
-        .select('*')
-        .eq('item_id', 'cpa_full_backup')
-        .maybeSingle();
-
-      if (data && data.memo) {
-        const savedStorage = JSON.parse(data.memo);
-        let hasNewData = false;
-
-        // DB 데이터를 로컬에 반영
-        Object.keys(savedStorage).forEach(key => {
-          if (localStorage.getItem(key) !== savedStorage[key]) {
-            localStorage.setItem(key, savedStorage[key]);
-            hasNewData = true;
-          }
-        });
-
-        // 데이터를 새로 동기화했다면 화면을 한 번 새로고침하여 적용
-        if (hasNewData && !sessionStorage.getItem('synced_once')) {
-          sessionStorage.setItem('synced_once', 'true');
-          window.location.reload();
-        }
-      }
-    } catch (e) {
-      console.error('불러오기 실패:', e);
-    }
-  }
-
-  // 2. 현재 상태를 Supabase로 자동 백업
-  async function syncToSupabase() {
-    try {
-      const storageData = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        storageData[key] = localStorage.getItem(key);
-      }
-
-      await supabase.from('study_progress').upsert({
-        item_id: 'cpa_full_backup',
-        is_checked: true,
-        memo: JSON.stringify(storageData)
-      });
-    } catch (e) {
-      console.error('저장 실패:', e);
-    }
-  }
-
-  // 실행 및 이벤트 감지
-  window.addEventListener('DOMContentLoaded', () => {
-    syncFromSupabase();
-
-    // O/X 클릭, 회차 추가, 메모 입력 등 화면에서 아무 조작이나 하면 0.3초 뒤 자동 저장
-    let timer;
-    const triggerSave = () => {
-      clearTimeout(timer);
-      timer = setTimeout(syncToSupabase, 300);
-    };
-
-    document.addEventListener('click', triggerSave);
-    document.addEventListener('keyup', triggerSave);
-    document.addEventListener('change', triggerSave);
-  });
-
 </body>
 </html>
