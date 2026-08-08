@@ -706,7 +706,7 @@ load();
   // Supabase 라이브러리 불러오기
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-  // 확인된 URL과 anon Key 적용 완료
+  // URL 및 anon public key 설정 완료
   const SUPABASE_URL = 'https://aepwcnejtfemvobcoinn.supabase.co';
   const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcHdjbmVqdGZlbXZvYmNvaW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTgyODAsImV4cCI6MjEwMTczNDI4MH0.Z48-fWH73abgDZVgft-6bXkpoHLjPFKGkxy7PHosZMc';
   
@@ -726,7 +726,7 @@ load();
       });
     }
 
-    // 2. 체크박스 상태가 변할 때마다 DB에 저장 (Upsert: 없으면 생성, 있으면 수정)
+    // 2. 체크박스 상태가 변할 때마다 DB에 저장
     const checkboxes = document.querySelectorAll('input[type="checkbox"]');
     checkboxes.forEach((checkbox) => {
       checkbox.addEventListener('change', async (e) => {
@@ -742,11 +742,10 @@ load();
       });
     });
 
-    // 3. 메모 입력창 내용이 변할 때 DB에 저장 (blur 이벤트 사용: 입력창에서 포커스가 벗어날 때 저장)
+    // 3. 메모 입력창 내용이 변할 때 DB에 저장
     const textInputs = document.querySelectorAll('input[type="text"]');
     textInputs.forEach((input) => {
       input.addEventListener('blur', async (e) => {
-        // 아이디에서 '_memo' 부분을 제거하여 원래 item_id 추출
         const id = e.target.id.replace('_memo', ''); 
         const memo = e.target.value;
         const checkbox = document.getElementById(id);
@@ -761,6 +760,5 @@ load();
     });
   });
 </script>
-
 </body>
 </html>
