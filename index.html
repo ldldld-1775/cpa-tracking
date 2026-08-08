@@ -705,61 +705,80 @@ load();
 
 </script>
 <script type="module">
-  // Supabase 라이브러리 불러오기
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-  // URL 및 anon public key 설정 완료
   const SUPABASE_URL = 'https://aepwcnejtfemvobcoinn.supabase.co';
   const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcHdjbmVqdGZlbXZvYmNvaW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTgyODAsImV4cCI6MjEwMTczNDI4MH0.Z48-fWH73abgDZVgft-6bXkpoHLjPFKGkxy7PHosZMc';
   
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    // 1. DB에서 저장된 데이터 불러오기
-    const { data, error } = await supabase.from('study_progress').select('*');
-    
-    if (data) {
-      data.forEach(row => {
-        const checkbox = document.getElementById(row.item_id);
-        const memoInput = document.getElementById(`${row.item_id}_memo`);
-        
-        if (checkbox) checkbox.checked = row.is_checked;
-        if (memoInput) memoInput.value = row.memo || '';
-      });
+  // 1. Supabase에서 저장된 데이터 가져와서 브라우저에 적용
+  async function syncFromSupabase() {
+    try {
+      const { data } = await supabase
+        .from('study_progress')
+        .select('*')
+        .eq('item_id', 'cpa_full_backup')
+        .maybeSingle();
+
+      if (data && data.memo) {
+        const savedStorage = JSON.parse(data.memo);
+        let hasNewData = false;
+
+        // DB 데이터를 로컬에 반영
+        Object.keys(savedStorage).forEach(key => {
+          if (localStorage.getItem(key) !== savedStorage[key]) {
+            localStorage.setItem(key, savedStorage[key]);
+            hasNewData = true;
+          }
+        });
+
+        // 데이터를 새로 동기화했다면 화면을 한 번 새로고침하여 적용
+        if (hasNewData && !sessionStorage.getItem('synced_once')) {
+          sessionStorage.setItem('synced_once', 'true');
+          window.location.reload();
+        }
+      }
+    } catch (e) {
+      console.error('불러오기 실패:', e);
     }
+  }
 
-    // 2. 체크박스 상태가 변할 때마다 DB에 저장
-    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach((checkbox) => {
-      checkbox.addEventListener('change', async (e) => {
-        const id = e.target.id;
-        const isChecked = e.target.checked;
-        const memo = document.getElementById(`${id}_memo`)?.value || '';
+  // 2. 현재 상태를 Supabase로 자동 백업
+  async function syncToSupabase() {
+    try {
+      const storageData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        storageData[key] = localStorage.getItem(key);
+      }
 
-        await supabase.from('study_progress').upsert({
-          item_id: id,
-          is_checked: isChecked,
-          memo: memo
-        });
+      await supabase.from('study_progress').upsert({
+        item_id: 'cpa_full_backup',
+        is_checked: true,
+        memo: JSON.stringify(storageData)
       });
-    });
+    } catch (e) {
+      console.error('저장 실패:', e);
+    }
+  }
 
-    // 3. 메모 입력창 내용이 변할 때 DB에 저장
-    const textInputs = document.querySelectorAll('input[type="text"]');
-    textInputs.forEach((input) => {
-      input.addEventListener('blur', async (e) => {
-        const id = e.target.id.replace('_memo', ''); 
-        const memo = e.target.value;
-        const checkbox = document.getElementById(id);
-        const isChecked = checkbox ? checkbox.checked : false;
+  // 실행 및 이벤트 감지
+  window.addEventListener('DOMContentLoaded', () => {
+    syncFromSupabase();
 
-        await supabase.from('study_progress').upsert({
-          item_id: id,
-          is_checked: isChecked,
-          memo: memo
-        });
-      });
-    });
+    // O/X 클릭, 회차 추가, 메모 입력 등 화면에서 아무 조작이나 하면 0.3초 뒤 자동 저장
+    let timer;
+    const triggerSave = () => {
+      clearTimeout(timer);
+      timer = setTimeout(syncToSupabase, 300);
+    };
+
+    document.addEventListener('click', triggerSave);
+    document.addEventListener('keyup', triggerSave);
+    document.addEventListener('change', triggerSave);
   });
+</script>
+
 </body>
 </html>
