@@ -236,7 +236,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-// Supabase 데이터베이스 연결
+// Supabase 연결
 const SUPABASE_URL = 'https://aepwcnejtfemvobcoinn.supabase.co';
 const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcHdjbmVqdGZlbXZvYmNvaW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTgyODAsImV4cCI6MjEwMTczNDI4MH0.Z48-fWH73abgDZVgft-6bXkpoHLjPFKGkxy7PHosZMc';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -520,8 +520,8 @@ const CHAPTERS = [
 ];
 
 /* ============ 상태 ============ */
-let state = { rounds: 1, marks: {} };
 let activeChapter = CHAPTERS[0].id;
+let state = { rounds: 1, activeChapter: CHAPTERS[0].id, marks: {} };
 const STORAGE_KEY = "cpa_progress_v1";
 
 function hashRot(str){
@@ -553,11 +553,10 @@ function nextMark(m){
 let saveTimer = null;
 
 function save(){
-  // 1. 로컬에 우선 저장을 하여 반응속도 확보
+  state.activeChapter = activeChapter; // 현재 활성화된 챕터 ID 저장
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   flashSaved();
 
-  // 2. Supabase DB로 백업 전송 (디바운스 처리)
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async ()=>{
     try{
@@ -582,7 +581,7 @@ function flashSaved(){
 }
 
 async function load(){
-  // 1. 로컬스토리지에서 즉시 가져오기
+  // 1. 로컬스토리지 복원
   const localData = localStorage.getItem(STORAGE_KEY);
   if(localData){
     try{
@@ -590,12 +589,16 @@ async function load(){
       if(parsed && typeof parsed === "object"){
         state.rounds = parsed.rounds || 1;
         state.marks = parsed.marks || {};
+        if(parsed.activeChapter){
+          activeChapter = parsed.activeChapter;
+          state.activeChapter = parsed.activeChapter;
+        }
       }
     }catch(e){}
   }
   render();
 
-  // 2. Supabase 클라우드에서 최신 데이터 수신하여 반영
+  // 2. Supabase 클라우드 데이터 복원
   try{
     const { data } = await supabase
       .from('study_progress')
@@ -608,6 +611,10 @@ async function load(){
       if(remoteState && typeof remoteState === "object"){
         state.rounds = remoteState.rounds || 1;
         state.marks = remoteState.marks || {};
+        if(remoteState.activeChapter){
+          activeChapter = remoteState.activeChapter;
+          state.activeChapter = remoteState.activeChapter;
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         render();
       }
@@ -661,13 +668,17 @@ function renderTabs(){
       <div class="tab-title">${ch.title}</div>
       <div class="tab-bar"><i style="width:${pct}%"></i></div>
     `;
-    tab.addEventListener("click", ()=>{ activeChapter = ch.id; render(); });
+    tab.addEventListener("click", ()=>{ 
+      activeChapter = ch.id; 
+      save(); // 탭 변경 시 위치 저장
+      render(); 
+    });
     tabsEl.appendChild(tab);
   });
 }
 
 function renderPanel(){
-  const ch = CHAPTERS.find(c=>c.id===activeChapter);
+  const ch = CHAPTERS.find(c=>c.id===activeChapter) || CHAPTERS[0];
   const panel = document.getElementById("panel");
   const stat = chapterStats(ch);
 
@@ -721,6 +732,12 @@ function render(){
   document.getElementById("round-minus").disabled = state.rounds <= 1;
   renderTabs();
   renderPanel();
+
+  // 선택된 탭 위치로 가로 스크롤을 이동시켜 줍니다
+  const activeTabEl = document.querySelector(".tab.active");
+  if(activeTabEl){
+    activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 }
 
 /* ============ 이벤트 ============ */
@@ -734,7 +751,8 @@ document.getElementById("round-minus").addEventListener("click", ()=>{
 });
 document.getElementById("reset-btn").addEventListener("click", ()=>{
   if(confirm("모든 회독 기록을 초기화할까요? 이 작업은 되돌릴 수 없습니다.")){
-    state = { rounds: 1, marks: {} };
+    state = { rounds: 1, activeChapter: CHAPTERS[0].id, marks: {} };
+    activeChapter = CHAPTERS[0].id;
     save();
     render();
   }
